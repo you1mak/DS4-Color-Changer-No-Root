@@ -1,0 +1,128 @@
+<resources>
+    <string name="app_name">DS Light</string>
+    <string name="app_tagline">DualShock 4 • DualSense • بدون روت</string>
+    <string name="notification_channel_name">DS Light</string>
+    <string name="notification_channel_desc">يبقي جلسة التحكم بإضاءة يد التحكم فعّالة في الخلفية</string>
+    <string name="notification_title">خدمة DS Light</string>
+
+    <string name="nav_studio">الألوان</string>
+    <string name="nav_effects">التأثيرات</string>
+    <string name="nav_presets">المحفوظات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <string name="pill_live">نشط</string>
+    <string name="pill_idle">جاهز</string>
+
+    <string name="status_stopped">الخدمة متوقفة</string>
+    <string name="status_waiting">بانتظار توصيل يد التحكم…</string>
+    <string name="status_no_rgb">لا يوجد ضوء RGB ظاهر</string>
+
+    <string name="action_start_service">تشغيل الجلسة</string>
+    <string name="action_stop_service">إيقاف</string>
+    <string name="action_refresh">تحديث</string>
+    <string name="action_stop">إيقاف</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_save_preset">حفظ الإعداد</string>
+    <string name="action_apply">تطبيق</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_grant">منح</string>
+    <string name="action_random_color">لون عشوائي</string>
+    <string name="action_copy_hex">نسخ HEX</string>
+    <string name="action_open_github">عرض على GitHub</string>
+
+    <string name="bt_banner_title">مطلوب إذن الأجهزة القريبة</string>
+    <string name="bt_banner_desc">يتطلب أندرويد 12 فأحدث هذا الإذن لتشغيل جلسة الجهاز المتصل في الخلفية.</string>
+
+    <string name="quick_colors">ألوان سريعة</string>
+    <string name="stealth_chip">خافت 1,1,1</string>
+    <string name="recent_colors">الألوان الأخيرة</string>
+
+    <string name="color_wheel_title">عجلة الألوان</string>
+    <string name="color_wheel_subtitle">اسحب أو المس لاختيار لون شريط الإضاءة</string>
+
+    <string name="brightness_label">السطوع</string>
+    <string name="min_floor_short">أدنى 1,1,1</string>
+    <string name="min_floor_active_note">تم تفعيل الحد الأدنى الآمن: يتم إرسال RGB(1, 1, 1) بدل (0, 0, 0).</string>
+    <string name="min_floor_guarantee_note">الحد الأدنى مفعّل: لن تنخفض قيم RGB عن (1, 1, 1).</string>
+
+    <string name="fine_tune_title">ضبط دقيق HEX و RGB</string>
+    <string name="hex_input_label">كود HEX</string>
+
+    <string name="active_effect_prefix">التأثير النشط: %1$s</string>
+    <string name="effects_header">تأثيرات الإضاءة الديناميكية</string>
+    <string name="effect_static">ثابت</string>
+    <string name="effect_static_desc">لون ثابت بدون أي استهلاك إضافي في الخلفية</string>
+    <string name="effect_breathing">تنفّس</string>
+    <string name="effect_breathing_desc">تدرّج ناعم بين (1, 1, 1) ولونك المختار</string>
+    <string name="effect_rainbow">قوس قزح</string>
+    <string name="effect_rainbow_desc">دورة طيف ألوان RGB انسيابية</string>
+    <string name="effect_dual_pulse">نبض مزدوج</string>
+    <string name="effect_dual_pulse_desc">انتقال سلس بين لونين من اختيارك</string>
+    <string name="effect_strobe">وميض</string>
+    <string name="effect_strobe_desc">وميض متناوب مع الحفاظ على الحد الأدنى الآمن</string>
+    <string name="effect_battery_sync">مزامنة البطارية</string>
+    <string name="effect_battery_sync_desc">يتغيّر اللون تلقائياً حسب الشحن والبطارية</string>
+
+    <string name="effect_speed_label">سرعة التأثير</string>
+    <string name="speed_slow">بطيء</string>
+    <string name="speed_normal">عادي</string>
+    <string name="speed_fast">سريع</string>
+    <string name="speed_turbo">فائق</string>
+
+    <string name="dual_pulse_colors_title">ألوان النبض المزدوج</string>
+    <string name="color_a_label">اللون الأول</string>
+    <string name="color_b_label">اللون الثاني</string>
+    <string name="effects_safety_note">كل إطار حركة يحافظ على الحد الأدنى المتعمّد RGB(1, 1, 1) ولا يرسل (0, 0, 0) أبداً.</string>
+
+    <string name="save_current_title">حفظ الإعداد الحالي</string>
+    <string name="my_presets_title">إعداداتي المحفوظة</string>
+    <string name="my_presets_empty">لا توجد إعدادات محفوظة بعد. اختر لوناً أو تأثيراً واضغط حفظ للاحتفاظ به محلياً.</string>
+    <string name="curated_profiles_title">أوضاع ألعاب جاهزة</string>
+
+    <string name="dialog_save_title">حفظ الإعداد</string>
+    <string name="dialog_preset_name_hint">اسم الإعداد (مثال: لعب ليلي)</string>
+
+    <string name="settings_appearance_title">المظهر</string>
+    <string name="settings_theme_label">السمة</string>
+    <string name="theme_amoled">AMOLED نيون</string>
+    <string name="theme_dynamic">Material You</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="settings_language_label">اللغة</string>
+    <string name="lang_system">النظام</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+
+    <string name="settings_behavior_title">السلوك</string>
+    <string name="auto_start_title">تشغيل تلقائي عند التغيير</string>
+    <string name="auto_start_desc">بدء الجلسة في الخلفية تلقائياً عند اختيار لون أو تأثير</string>
+
+    <string name="diagnostics_title">تشخيص يد التحكم</string>
+    <string name="diagnostics_output_label">إخراج RGB الحالي</string>
+    <string name="diagnostics_empty">لم يتم اكتشاف يد تحكم متوافقة الآن. وصّل DualShock 4 أو DualSense أو يداً بوضع DS4 عبر البلوتوث أو USB.</string>
+
+    <string name="battery_label">البطارية</string>
+    <string name="battery_charging">جاري الشحن</string>
+    <string name="battery_full">ممتلئة</string>
+    <string name="battery_discharging">تتفّرغ</string>
+    <string name="battery_not_charging">لا تشحن</string>
+    <string name="battery_unknown">غير معروف</string>
+
+    <string name="privacy_title">الصلاحيات والخصوصية</string>
+    <string name="privacy_badges">بدون روت  •  بدون Shizuku  •  بدون USB Host  •  بدون إنترنت</string>
+    <string name="perm_bt_title">الأجهزة القريبة (البلوتوث)</string>
+    <string name="perm_notif_title">الإشعارات (حالة الخدمة)</string>
+
+    <string name="about_title">حول التطبيق</string>
+    <string name="about_body">DS Light v2.0 — نسخة Jetpack Compose Material 3. تتحكم في إضاءة أيادي PlayStation عبر واجهة LightsManager العامة في أندرويد فقط.\n\nالمشروع الأصلي من تطوير you1mak.</string>
+
+    <string name="toast_bt_required">إذن البلوتوث مطلوب لبدء الجلسة.</string>
+    <string name="toast_service_started">تم بدء جلسة التحكم بالإضاءة</string>
+    <string name="toast_service_stopped">تم إيقاف جلسة التحكم بالإضاءة</string>
+    <string name="toast_refreshing">جاري البحث عن يد التحكم…</string>
+    <string name="toast_hex_copied">تم نسخ %1$s</string>
+    <string name="toast_preset_saved">تم حفظ “%1$s”</string>
+    <string name="toast_preset_applied">تم تطبيق “%1$s”</string>
+    <string name="toast_preset_deleted">تم حذف الإعداد</string>
+</resources>

@@ -1,5 +1,128 @@
 <resources>
     <string name="app_name">DS Light</string>
+    <string name="app_tagline">DualShock 4 • DualSense • No Root</string>
     <string name="notification_channel_name">DS Light</string>
+    <string name="notification_channel_desc">Keeps the controller lightbar control session alive</string>
     <string name="notification_title">DS Light Service</string>
+
+    <string name="nav_studio">Studio</string>
+    <string name="nav_effects">Effects</string>
+    <string name="nav_presets">Presets</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="pill_live">LIVE</string>
+    <string name="pill_idle">READY</string>
+
+    <string name="status_stopped">Service stopped</string>
+    <string name="status_waiting">Waiting for controller…</string>
+    <string name="status_no_rgb">No RGB light exposed</string>
+
+    <string name="action_start_service">Start Session</string>
+    <string name="action_stop_service">Stop</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_save">Save</string>
+    <string name="action_save_preset">Save preset</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_random_color">Random color</string>
+    <string name="action_copy_hex">Copy HEX</string>
+    <string name="action_open_github">View on GitHub</string>
+
+    <string name="bt_banner_title">Bluetooth permission needed</string>
+    <string name="bt_banner_desc">Android 12+ requires Nearby devices permission to start the connected-device session.</string>
+
+    <string name="quick_colors">Quick colors</string>
+    <string name="stealth_chip">Stealth 1,1,1</string>
+    <string name="recent_colors">Recent colors</string>
+
+    <string name="color_wheel_title">Color Wheel</string>
+    <string name="color_wheel_subtitle">Drag or tap to choose your lightbar hue</string>
+
+    <string name="brightness_label">Brightness</string>
+    <string name="min_floor_short">MIN 1,1,1</string>
+    <string name="min_floor_active_note">Minimum safe floor active: sending RGB(1, 1, 1) instead of (0, 0, 0).</string>
+    <string name="min_floor_guarantee_note">Safe floor enabled: RGB never drops below (1, 1, 1).</string>
+
+    <string name="fine_tune_title">Precision HEX &amp; RGB</string>
+    <string name="hex_input_label">HEX Color</string>
+
+    <string name="active_effect_prefix">Active effect: %1$s</string>
+    <string name="effects_header">Dynamic Lighting Effects</string>
+    <string name="effect_static">Static</string>
+    <string name="effect_static_desc">Solid color with zero background animation overhead</string>
+    <string name="effect_breathing">Breathing</string>
+    <string name="effect_breathing_desc">Smooth pulse between (1, 1, 1) and your color</string>
+    <string name="effect_rainbow">Rainbow</string>
+    <string name="effect_rainbow_desc">Silky full-spectrum RGB color cycle</string>
+    <string name="effect_dual_pulse">Dual Pulse</string>
+    <string name="effect_dual_pulse_desc">Smoothly blends between two custom colors</string>
+    <string name="effect_strobe">Pulse Flash</string>
+    <string name="effect_strobe_desc">Crisp alternating flash with safe dim floor</string>
+    <string name="effect_battery_sync">Battery Sync</string>
+    <string name="effect_battery_sync_desc">Color reflects controller battery &amp; charging</string>
+
+    <string name="effect_speed_label">Effect speed</string>
+    <string name="speed_slow">Slow</string>
+    <string name="speed_normal">Normal</string>
+    <string name="speed_fast">Fast</string>
+    <string name="speed_turbo">Turbo</string>
+
+    <string name="dual_pulse_colors_title">Dual Pulse colors</string>
+    <string name="color_a_label">Color A</string>
+    <string name="color_b_label">Color B</string>
+    <string name="effects_safety_note">Every animation frame preserves the intentional RGB(1, 1, 1) minimum floor so pure (0, 0, 0) is never sent.</string>
+
+    <string name="save_current_title">Save current setup</string>
+    <string name="my_presets_title">My Saved Presets</string>
+    <string name="my_presets_empty">No saved presets yet. Pick a color or effect and tap Save to store your favorite setup locally.</string>
+    <string name="curated_profiles_title">Curated Gaming Profiles</string>
+
+    <string name="dialog_save_title">Save Preset</string>
+    <string name="dialog_preset_name_hint">Preset name (e.g. Late Night)</string>
+
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="theme_amoled">AMOLED Neon</string>
+    <string name="theme_dynamic">Material You</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="settings_language_label">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+
+    <string name="settings_behavior_title">Behavior</string>
+    <string name="auto_start_title">Auto-start on change</string>
+    <string name="auto_start_desc">Start the foreground session automatically when you pick a color or effect</string>
+
+    <string name="diagnostics_title">Controller Diagnostics</string>
+    <string name="diagnostics_output_label">Current RGB output</string>
+    <string name="diagnostics_empty">No compatible controller detected right now. Connect a DualShock 4, DualSense, or DS4-mode controller via Bluetooth or USB.</string>
+
+    <string name="battery_label">Battery</string>
+    <string name="battery_charging">Charging</string>
+    <string name="battery_full">Full</string>
+    <string name="battery_discharging">Discharging</string>
+    <string name="battery_not_charging">Not charging</string>
+    <string name="battery_unknown">Unknown</string>
+
+    <string name="privacy_title">Permissions &amp; Privacy</string>
+    <string name="privacy_badges">No Root  •  No Shizuku  •  No USB Host  •  No Internet</string>
+    <string name="perm_bt_title">Nearby devices (Bluetooth)</string>
+    <string name="perm_notif_title">Notifications (Service status)</string>
+
+    <string name="about_title">About</string>
+    <string name="about_body">DS Light v2.0 — Material 3 Jetpack Compose edition. Controls PlayStation controller lightbars strictly through Android\'s public LightsManager API.\n\nOriginal project by you1mak.</string>
+
+    <string name="toast_bt_required">Bluetooth permission is required to start the session.</string>
+    <string name="toast_service_started">Light control session started</string>
+    <string name="toast_service_stopped">Light control session stopped</string>
+    <string name="toast_refreshing">Scanning for controllers…</string>
+    <string name="toast_hex_copied">Copied %1$s</string>
+    <string name="toast_preset_saved">Saved “%1$s”</string>
+    <string name="toast_preset_applied">Applied “%1$s”</string>
+    <string name="toast_preset_deleted">Preset deleted</string>
 </resources>
