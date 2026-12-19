@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- DS4 Lightbar glow strip floating above touchpad -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8.4,5.0L15.6,5.0C16.2,5.0 16.6,5.4 16.6,6.0C16.6,6.6 16.2,7.0 15.6,7.0L8.4,7.0C7.8,7.0 7.4,6.6 7.4,6.0C7.4,5.4 7.8,5.0 8.4,5.0Z" />
+    <!-- Sleek DualShock 4 silhouette with hollow lightbar slit, D-pad & action dots -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M6.8,8.2L17.2,8.2C19.3,8.2 20.9,9.6 21.4,11.8L22.2,15.6C22.6,17.4 21.5,19.1 19.8,19.4C18.6,19.6 17.4,18.9 16.8,17.7L15.8,15.8C15.5,15.3 14.9,15.0 14.3,15.0L9.7,15.0C9.1,15.0 8.5,15.3 8.2,15.8L7.2,17.7C6.6,18.9 5.4,19.6 4.2,19.4C2.5,19.1 1.4,17.4 1.8,15.6L2.6,11.8C3.1,9.6 4.7,8.2 6.8,8.2Z M6.6,10.3L6.6,11.7L5.2,11.7L5.2,13.1L6.6,13.1L6.6,14.5L8.0,14.5L8.0,13.1L9.4,13.1L9.4,11.7L8.0,11.7L8.0,10.3Z M16.7,10.2A0.95,0.95 0,1 0,16.7 12.1A0.95,0.95 0,1 0,16.7 10.2Z M18.6,11.6A0.95,0.95 0,1 0,18.6 13.5A0.95,0.95 0,1 0,18.6 11.6Z M16.7,13.0A0.95,0.95 0,1 0,16.7 14.9A0.95,0.95 0,1 0,16.7 13.0Z M14.8,11.6A0.95,0.95 0,1 0,14.8 13.5A0.95,0.95 0,1 0,14.8 11.6Z" />
+</vector>

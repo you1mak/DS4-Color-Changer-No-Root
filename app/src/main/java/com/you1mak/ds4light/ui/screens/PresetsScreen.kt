@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.you1mak.ds4light.Ds4ColorMath
 import com.you1mak.ds4light.R
@@ -59,7 +60,8 @@ fun PresetsScreen(
     currentEffect: EffectMode,
     onApplyPreset: (ColorPreset) -> Unit,
     onDeletePreset: (ColorPreset) -> Unit,
-    onRequestSavePreset: () -> Unit
+    onRequestSavePreset: () -> Unit,
+    bottomContentPadding: Dp = 104.dp
 ) {
     val haptics = LocalHapticFeedback.current
     val currentEff = Ds4ColorMath.effectiveColor(currentBaseColor, currentBrightness)
@@ -67,7 +69,7 @@ fun PresetsScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Save current setup banner
@@ -102,7 +104,7 @@ fun PresetsScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${Ds4ColorMath.toHex(currentEff)}  •  ${if (isCurrentMin) "1,1,1" else "$currentBrightness%"}  •  ${effectTitleRes(currentEffect)}",
+                            text = "${Ds4ColorMath.toHex(currentEff)}  •  $currentBrightness%  •  ${effectTitleRes(currentEffect)}",
                             style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -266,7 +268,7 @@ private fun PresetRowCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isFloor) "RGB(1,1,1)" else Ds4ColorMath.toHex(eff),
+                        text = Ds4ColorMath.toHex(eff),
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

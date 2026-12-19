@@ -35,16 +35,14 @@
     <string name="bt_banner_desc">Android 12+ requires Nearby devices permission to start the connected-device session.</string>
 
     <string name="quick_colors">Quick colors</string>
-    <string name="stealth_chip">Stealth 1,1,1</string>
+    <string name="stealth_chip">Stealth</string>
     <string name="recent_colors">Recent colors</string>
 
     <string name="color_wheel_title">Color Wheel</string>
     <string name="color_wheel_subtitle">Drag or tap to choose your lightbar hue</string>
 
     <string name="brightness_label">Brightness</string>
-    <string name="min_floor_short">MIN 1,1,1</string>
-    <string name="min_floor_active_note">Minimum safe floor active: sending RGB(1, 1, 1) instead of (0, 0, 0).</string>
-    <string name="min_floor_guarantee_note">Safe floor enabled: RGB never drops below (1, 1, 1).</string>
+    <string name="brightness_min_short">MIN</string>
 
     <string name="fine_tune_title">Precision HEX &amp; RGB</string>
     <string name="hex_input_label">HEX Color</string>
@@ -54,13 +52,13 @@
     <string name="effect_static">Static</string>
     <string name="effect_static_desc">Solid color with zero background animation overhead</string>
     <string name="effect_breathing">Breathing</string>
-    <string name="effect_breathing_desc">Smooth pulse between (1, 1, 1) and your color</string>
+    <string name="effect_breathing_desc">Smooth pulse between minimum and your color</string>
     <string name="effect_rainbow">Rainbow</string>
     <string name="effect_rainbow_desc">Silky full-spectrum RGB color cycle</string>
     <string name="effect_dual_pulse">Dual Pulse</string>
     <string name="effect_dual_pulse_desc">Smoothly blends between two custom colors</string>
     <string name="effect_strobe">Pulse Flash</string>
-    <string name="effect_strobe_desc">Crisp alternating flash with safe dim floor</string>
+    <string name="effect_strobe_desc">Crisp alternating flash effect</string>
     <string name="effect_battery_sync">Battery Sync</string>
     <string name="effect_battery_sync_desc">Color reflects controller battery &amp; charging</string>
 
@@ -73,7 +71,6 @@
     <string name="dual_pulse_colors_title">Dual Pulse colors</string>
     <string name="color_a_label">Color A</string>
     <string name="color_b_label">Color B</string>
-    <string name="effects_safety_note">Every animation frame preserves the intentional RGB(1, 1, 1) minimum floor so pure (0, 0, 0) is never sent.</string>
 
     <string name="save_current_title">Save current setup</string>
     <string name="my_presets_title">My Saved Presets</string>
@@ -97,6 +94,31 @@
     <string name="settings_behavior_title">Behavior</string>
     <string name="auto_start_title">Auto-start on change</string>
     <string name="auto_start_desc">Start the foreground session automatically when you pick a color or effect</string>
+    <string name="min_color_mode_title">Minimum color</string>
+    <string name="min_color_mode_zero">0, 0, 0</string>
+    <string name="min_color_mode_one">1, 1, 1</string>
+
+    <string name="navbar_settings_title">Floating Navigation Bar</string>
+    <string name="navbar_auto_default_title">Automatic / Default</string>
+    <string name="navbar_auto_default_desc">Use balanced default dimensions, shape, and colors</string>
+    <string name="navbar_reset">Reset defaults</string>
+    <string name="navbar_size_section">Size</string>
+    <string name="navbar_height">Height</string>
+    <string name="navbar_width">Width</string>
+    <string name="navbar_icon_scale">Icon scale</string>
+    <string name="navbar_position_section">Position</string>
+    <string name="navbar_bottom_offset">Bottom distance</string>
+    <string name="navbar_horizontal_offset">Horizontal offset</string>
+    <string name="navbar_edges_section">Edges</string>
+    <string name="navbar_corner_radius">Corner radius</string>
+    <string name="navbar_border_width">Border thickness</string>
+    <string name="navbar_color_section">Color</string>
+    <string name="navbar_bg_color">Background</string>
+    <string name="navbar_accent_color">Accent</string>
+    <string name="navbar_opacity">Opacity</string>
+    <string name="navbar_show_labels">Show labels</string>
+    <string name="navbar_color_default">Default</string>
+    <string name="navbar_color_lightbar">Lightbar</string>
 
     <string name="diagnostics_title">Controller Diagnostics</string>
     <string name="diagnostics_output_label">Current RGB output</string>
@@ -115,7 +137,7 @@
     <string name="perm_notif_title">Notifications (Service status)</string>
 
     <string name="about_title">About</string>
-    <string name="about_body">DS Light v2.0 — Material 3 Jetpack Compose edition. Controls PlayStation controller lightbars strictly through Android\'s public LightsManager API.\n\nOriginal project by you1mak.</string>
+    <string name="about_body">DS Light v2.1 — Material 3 Jetpack Compose edition. Controls PlayStation controller lightbars strictly through Android\'s public LightsManager API.\n\nOriginal project by you1mak.</string>
 
     <string name="toast_bt_required">Bluetooth permission is required to start the session.</string>
     <string name="toast_service_started">Light control session started</string>

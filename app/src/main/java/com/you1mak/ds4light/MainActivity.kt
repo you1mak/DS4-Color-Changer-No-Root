@@ -43,10 +43,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -69,7 +66,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -83,6 +79,8 @@ import com.you1mak.ds4light.data.ControllerScanner
 import com.you1mak.ds4light.data.Ds4Preferences
 import com.you1mak.ds4light.data.EffectMode
 import com.you1mak.ds4light.data.ThemeMode
+import com.you1mak.ds4light.ui.components.FloatingNavBar
+import com.you1mak.ds4light.ui.components.FloatingNavItem
 import com.you1mak.ds4light.ui.screens.EffectsScreen
 import com.you1mak.ds4light.ui.screens.PresetsScreen
 import com.you1mak.ds4light.ui.screens.SettingsScreen
@@ -120,6 +118,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val prefs = Ds4Preferences(this)
+        Ds4ColorMath.setAllowPureBlack(prefs.allowPureBlack)
 
         setContent {
             var themeMode by remember { mutableStateOf(prefs.themeMode) }
@@ -147,12 +146,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class NavItem(
-    val tab: AppTab,
-    val labelRes: Int,
-    val icon: ImageVector
-)
-
 @Composable
 private fun Ds4LightApp(
     prefs: Ds4Preferences,
@@ -172,6 +165,8 @@ private fun Ds4LightApp(
     var effectMode by remember { mutableStateOf(prefs.effectMode) }
     var effectSpeed by remember { mutableFloatStateOf(prefs.effectSpeed) }
     var autoStartOnApply by remember { mutableStateOf(prefs.autoStartOnApply) }
+    var allowPureBlack by remember { mutableStateOf(prefs.allowPureBlack) }
+    var navBarConfig by remember { mutableStateOf(prefs.loadNavBarConfig()) }
     var recentColors by remember { mutableStateOf(prefs.loadRecentColors()) }
     var customPresets by remember { mutableStateOf(prefs.loadCustomPresets()) }
     var showSaveDialog by remember { mutableStateOf(false) }
@@ -252,7 +247,7 @@ private fun Ds4LightApp(
         }
     }
 
-    val effectiveStaticColor = remember(baseColor, brightness) {
+    val effectiveStaticColor = remember(baseColor, brightness, allowPureBlack) {
         Ds4ColorMath.effectiveColor(baseColor, brightness)
     }
 
@@ -264,6 +259,7 @@ private fun Ds4LightApp(
         brightness,
         effectMode,
         effectSpeed,
+        allowPureBlack,
         previewTickMs,
         primaryController
     ) {
@@ -369,235 +365,257 @@ private fun Ds4LightApp(
         showMessage(context.getString(R.string.toast_refreshing))
     }
 
-    val navItems = listOf(
-        NavItem(AppTab.STUDIO, R.string.nav_studio, Icons.Rounded.Palette),
-        NavItem(AppTab.EFFECTS, R.string.nav_effects, Icons.Rounded.AutoAwesome),
-        NavItem(AppTab.PRESETS, R.string.nav_presets, Icons.Rounded.Bookmarks),
-        NavItem(AppTab.SETTINGS, R.string.nav_settings, Icons.Rounded.Settings)
-    )
+    val navItems = remember {
+        listOf(
+            FloatingNavItem(AppTab.STUDIO, R.string.nav_studio, Icons.Rounded.Palette),
+            FloatingNavItem(AppTab.EFFECTS, R.string.nav_effects, Icons.Rounded.AutoAwesome),
+            FloatingNavItem(AppTab.PRESETS, R.string.nav_presets, Icons.Rounded.Bookmarks),
+            FloatingNavItem(AppTab.SETTINGS, R.string.nav_settings, Icons.Rounded.Settings)
+        )
+    }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.background,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.statusBars)
-            ) {
-                Row(
+    val effNav = navBarConfig.effective()
+    val listBottomPadding = (effNav.heightDp + effNav.bottomOffsetDp + 44f).dp
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(bottom = (effNav.heightDp + effNav.bottomOffsetDp + 10f).dp)
+                )
+            },
+            topBar = {
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .windowInsetsPadding(WindowInsets.statusBars)
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = stringResource(R.string.app_tagline),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            val indicator = if (Ds4ColorMath.isAtMinFloor(previewColorInt)) {
-                                Color(0xFF282D3C)
-                            } else {
-                                Color(previewColorInt)
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(indicator)
-                                    .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape)
+                        Column {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = if (snapshot.running) {
-                                    stringResource(R.string.pill_live)
-                                } else {
-                                    stringResource(R.string.pill_idle)
-                                },
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
+                                text = stringResource(R.string.app_tagline),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                val indicator = if (Ds4ColorMath.isAtMinFloor(previewColorInt)) {
+                                    Color(0xFF282D3C)
+                                } else {
+                                    Color(previewColorInt)
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .clip(CircleShape)
+                                        .background(indicator)
+                                        .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape)
+                                )
+                                Text(
+                                    text = if (snapshot.running) {
+                                        stringResource(R.string.pill_live)
+                                    } else {
+                                        stringResource(R.string.pill_idle)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
                 }
             }
-        },
-        bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                tonalElevation = 0.dp,
-                modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = innerPadding.calculateTopPadding())
             ) {
-                navItems.forEach { item ->
-                    NavigationBarItem(
-                        selected = activeTab == item.tab,
-                        onClick = { activeTab = item.tab },
-                        icon = { Icon(item.icon, contentDescription = stringResource(item.labelRes)) },
-                        label = { Text(stringResource(item.labelRes)) }
-                    )
-                }
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            Crossfade(
-                targetState = activeTab,
-                animationSpec = tween(durationMillis = 200),
-                label = "tabTransition"
-            ) { tab ->
-                when (tab) {
-                    AppTab.STUDIO -> StudioScreen(
-                        baseColorInt = baseColor,
-                        brightness = brightness,
-                        previewColorInt = previewColorInt,
-                        serviceRunning = snapshot.running,
-                        primaryController = primaryController,
-                        activeEffect = effectMode,
-                        recentColors = recentColors,
-                        needsBluetoothPermission = !hasBluetoothPermission,
-                        onRequestBluetoothPermission = { requestBluetooth() },
-                        onBaseColorChange = { next ->
-                            baseColor = next
-                            if (effectMode != EffectMode.STATIC && effectMode != EffectMode.BREATHING && effectMode != EffectMode.DUAL_PULSE && effectMode != EffectMode.STROBE) {
+                Crossfade(
+                    targetState = activeTab,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "tabTransition"
+                ) { tab ->
+                    when (tab) {
+                        AppTab.STUDIO -> StudioScreen(
+                            baseColorInt = baseColor,
+                            brightness = brightness,
+                            previewColorInt = previewColorInt,
+                            serviceRunning = snapshot.running,
+                            primaryController = primaryController,
+                            activeEffect = effectMode,
+                            recentColors = recentColors,
+                            needsBluetoothPermission = !hasBluetoothPermission,
+                            onRequestBluetoothPermission = { requestBluetooth() },
+                            onBaseColorChange = { next ->
+                                baseColor = next
+                                if (effectMode != EffectMode.STATIC && effectMode != EffectMode.BREATHING && effectMode != EffectMode.DUAL_PULSE && effectMode != EffectMode.STROBE) {
+                                    effectMode = EffectMode.STATIC
+                                }
+                                pushToServiceIfActive(nextBase = next, nextEffect = effectMode)
+                            },
+                            onBrightnessChange = { next ->
+                                brightness = next
+                                pushToServiceIfActive(nextBrightness = next)
+                            },
+                            onApplyQuickColor = { c, br ->
+                                baseColor = c
+                                brightness = br
                                 effectMode = EffectMode.STATIC
-                            }
-                            pushToServiceIfActive(nextBase = next, nextEffect = effectMode)
-                        },
-                        onBrightnessChange = { next ->
-                            brightness = next
-                            pushToServiceIfActive(nextBrightness = next)
-                        },
-                        onApplyQuickColor = { c, br ->
-                            baseColor = c
-                            brightness = br
-                            effectMode = EffectMode.STATIC
-                            recentColors = prefs.pushRecentColor(Ds4ColorMath.effectiveColor(c, br))
-                            pushToServiceIfActive(nextBase = c, nextBrightness = br, nextEffect = EffectMode.STATIC)
-                        },
-                        onCopyHex = { hex ->
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("DS4 Color", hex))
-                            showMessage(context.getString(R.string.toast_hex_copied, hex))
-                        },
-                        onToggleService = { toggleService() },
-                        onRefresh = { refreshControllers() },
-                        onSavePreset = {
-                            presetNameDraft = ""
-                            showSaveDialog = true
-                        }
-                    )
+                                recentColors = prefs.pushRecentColor(Ds4ColorMath.effectiveColor(c, br))
+                                pushToServiceIfActive(nextBase = c, nextBrightness = br, nextEffect = EffectMode.STATIC)
+                            },
+                            onCopyHex = { hex ->
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("DS4 Color", hex))
+                                showMessage(context.getString(R.string.toast_hex_copied, hex))
+                            },
+                            onToggleService = { toggleService() },
+                            onRefresh = { refreshControllers() },
+                            onSavePreset = {
+                                presetNameDraft = ""
+                                showSaveDialog = true
+                            },
+                            bottomContentPadding = listBottomPadding
+                        )
 
-                    AppTab.EFFECTS -> EffectsScreen(
-                        baseColorInt = baseColor,
-                        secondaryColorInt = secondaryColor,
-                        brightness = brightness,
-                        previewColorInt = previewColorInt,
-                        effectMode = effectMode,
-                        effectSpeed = effectSpeed,
-                        serviceRunning = snapshot.running,
-                        primaryController = primaryController,
-                        onSelectEffect = { next ->
-                            effectMode = next
-                            pushToServiceIfActive(nextEffect = next)
-                        },
-                        onSpeedChange = { next ->
-                            effectSpeed = next
-                            pushToServiceIfActive(nextSpeed = next)
-                        },
-                        onBaseColorChange = { next ->
-                            baseColor = next
-                            pushToServiceIfActive(nextBase = next)
-                        },
-                        onSecondaryColorChange = { next ->
-                            secondaryColor = next
-                            pushToServiceIfActive(nextSecondary = next)
-                        },
-                        onToggleService = { toggleService() },
-                        onRefresh = { refreshControllers() },
-                        onSavePreset = {
-                            presetNameDraft = ""
-                            showSaveDialog = true
-                        }
-                    )
+                        AppTab.EFFECTS -> EffectsScreen(
+                            baseColorInt = baseColor,
+                            secondaryColorInt = secondaryColor,
+                            brightness = brightness,
+                            previewColorInt = previewColorInt,
+                            effectMode = effectMode,
+                            effectSpeed = effectSpeed,
+                            serviceRunning = snapshot.running,
+                            primaryController = primaryController,
+                            onSelectEffect = { next ->
+                                effectMode = next
+                                pushToServiceIfActive(nextEffect = next)
+                            },
+                            onSpeedChange = { next ->
+                                effectSpeed = next
+                                pushToServiceIfActive(nextSpeed = next)
+                            },
+                            onBaseColorChange = { next ->
+                                baseColor = next
+                                pushToServiceIfActive(nextBase = next)
+                            },
+                            onSecondaryColorChange = { next ->
+                                secondaryColor = next
+                                pushToServiceIfActive(nextSecondary = next)
+                            },
+                            onToggleService = { toggleService() },
+                            onRefresh = { refreshControllers() },
+                            onSavePreset = {
+                                presetNameDraft = ""
+                                showSaveDialog = true
+                            },
+                            bottomContentPadding = listBottomPadding
+                        )
 
-                    AppTab.PRESETS -> PresetsScreen(
-                        customPresets = customPresets,
-                        currentBaseColor = baseColor,
-                        currentBrightness = brightness,
-                        currentEffect = effectMode,
-                        onApplyPreset = { preset ->
-                            baseColor = preset.baseColor
-                            secondaryColor = preset.secondaryColor
-                            brightness = preset.brightness
-                            effectMode = preset.effectMode
-                            effectSpeed = preset.speed
-                            recentColors = prefs.pushRecentColor(
-                                Ds4ColorMath.effectiveColor(preset.baseColor, preset.brightness)
-                            )
-                            pushToServiceIfActive(
-                                nextBase = preset.baseColor,
-                                nextSecondary = preset.secondaryColor,
-                                nextBrightness = preset.brightness,
-                                nextEffect = preset.effectMode,
-                                nextSpeed = preset.speed
-                            )
-                            showMessage(context.getString(R.string.toast_preset_applied, preset.name))
-                        },
-                        onDeletePreset = { preset ->
-                            customPresets = customPresets.filterNot { it.id == preset.id }
-                            prefs.saveCustomPresets(customPresets)
-                            showMessage(context.getString(R.string.toast_preset_deleted))
-                        },
-                        onRequestSavePreset = {
-                            presetNameDraft = ""
-                            showSaveDialog = true
-                        }
-                    )
+                        AppTab.PRESETS -> PresetsScreen(
+                            customPresets = customPresets,
+                            currentBaseColor = baseColor,
+                            currentBrightness = brightness,
+                            currentEffect = effectMode,
+                            onApplyPreset = { preset ->
+                                baseColor = preset.baseColor
+                                secondaryColor = preset.secondaryColor
+                                brightness = preset.brightness
+                                effectMode = preset.effectMode
+                                effectSpeed = preset.speed
+                                recentColors = prefs.pushRecentColor(
+                                    Ds4ColorMath.effectiveColor(preset.baseColor, preset.brightness)
+                                )
+                                pushToServiceIfActive(
+                                    nextBase = preset.baseColor,
+                                    nextSecondary = preset.secondaryColor,
+                                    nextBrightness = preset.brightness,
+                                    nextEffect = preset.effectMode,
+                                    nextSpeed = preset.speed
+                                )
+                                showMessage(context.getString(R.string.toast_preset_applied, preset.name))
+                            },
+                            onDeletePreset = { preset ->
+                                customPresets = customPresets.filterNot { it.id == preset.id }
+                                prefs.saveCustomPresets(customPresets)
+                                showMessage(context.getString(R.string.toast_preset_deleted))
+                            },
+                            onRequestSavePreset = {
+                                presetNameDraft = ""
+                                showSaveDialog = true
+                            },
+                            bottomContentPadding = listBottomPadding
+                        )
 
-                    AppTab.SETTINGS -> SettingsScreen(
-                        themeMode = themeMode,
-                        language = language,
-                        autoStartOnApply = autoStartOnApply,
-                        controllers = controllers,
-                        activeColorInt = previewColorInt,
-                        hasBluetoothPermission = hasBluetoothPermission,
-                        hasNotificationPermission = hasNotificationPermission,
-                        onThemeChange = onThemeChange,
-                        onLanguageChange = onLanguageChange,
-                        onAutoStartChange = { enabled ->
-                            autoStartOnApply = enabled
-                            prefs.autoStartOnApply = enabled
-                        },
-                        onRefreshScan = { refreshControllers() },
-                        onRequestBluetooth = { requestBluetooth() },
-                        onRequestNotification = { requestNotification() }
-                    )
+                        AppTab.SETTINGS -> SettingsScreen(
+                            themeMode = themeMode,
+                            language = language,
+                            autoStartOnApply = autoStartOnApply,
+                            allowPureBlack = allowPureBlack,
+                            navBarConfig = navBarConfig,
+                            controllers = controllers,
+                            activeColorInt = previewColorInt,
+                            hasBluetoothPermission = hasBluetoothPermission,
+                            hasNotificationPermission = hasNotificationPermission,
+                            onThemeChange = onThemeChange,
+                            onLanguageChange = onLanguageChange,
+                            onAutoStartChange = { enabled ->
+                                autoStartOnApply = enabled
+                                prefs.autoStartOnApply = enabled
+                            },
+                            onAllowPureBlackChange = { allow ->
+                                allowPureBlack = allow
+                                prefs.allowPureBlack = allow
+                                Ds4LightService.setAllowPureBlack(context, allow)
+                            },
+                            onNavBarConfigChange = { next ->
+                                navBarConfig = next
+                                prefs.saveNavBarConfig(next)
+                            },
+                            onRefreshScan = { refreshControllers() },
+                            onRequestBluetooth = { requestBluetooth() },
+                            onRequestNotification = { requestNotification() },
+                            bottomContentPadding = listBottomPadding
+                        )
+                    }
                 }
             }
         }
+
+        FloatingNavBar(
+            items = navItems,
+            activeTab = activeTab,
+            config = navBarConfig,
+            liveLightColorInt = previewColorInt,
+            onSelect = { activeTab = it },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 
     if (showSaveDialog) {
@@ -704,7 +722,7 @@ private fun computeLocalPreviewColor(
             val phase = (elapsedMs % cycleMs).toDouble() / cycleMs.toDouble()
             val wave = (0.5 - 0.5 * cos(phase * PI * 2.0)).toFloat()
             Ds4ColorMath.lerpColor(
-                Ds4ColorMath.MIN_SAFE_COLOR,
+                Ds4ColorMath.getMinColor(),
                 Ds4ColorMath.effectiveColor(baseColor, brightness),
                 wave
             )
@@ -727,7 +745,7 @@ private fun computeLocalPreviewColor(
         EffectMode.STROBE -> {
             val half = (420f / safeSpeed).toLong().coerceAtLeast(110L)
             val on = ((elapsedMs / half) % 2L) == 0L
-            if (on) Ds4ColorMath.effectiveColor(baseColor, brightness) else Ds4ColorMath.MIN_SAFE_COLOR
+            if (on) Ds4ColorMath.effectiveColor(baseColor, brightness) else Ds4ColorMath.getMinColor()
         }
         EffectMode.BATTERY_SYNC -> {
             val target = when {

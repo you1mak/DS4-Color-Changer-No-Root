@@ -13,8 +13,8 @@ android {
         applicationId = "com.you1mak.ds4light"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "2.1"
     }
 
     buildFeatures {
@@ -26,10 +26,48 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        create("release") {
+            val envKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH")
+            val envStorePassword = System.getenv("RELEASE_STORE_PASSWORD")
+            val envKeyAlias = System.getenv("RELEASE_KEY_ALIAS")
+            val envKeyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+
+            if (!envKeystorePath.isNullOrBlank() && file(envKeystorePath).exists()) {
+                storeFile = file(envKeystorePath)
+                storeType = if (envKeystorePath.endsWith(".p12", ignoreCase = true) ||
+                    envKeystorePath.endsWith(".pfx", ignoreCase = true)
+                ) "PKCS12" else "JKS"
+                storePassword = envStorePassword ?: ""
+                keyAlias = envKeyAlias ?: ""
+                keyPassword = envKeyPassword ?: envStorePassword ?: ""
+            } else {
+                // Consistent project-level CI keystore so every future update shares the same signature.
+                storeFile = file("signing/ds4light-release.p12")
+                storeType = "PKCS12"
+                storePassword = "ds4light-release"
+                keyAlias = "ds4light"
+                keyPassword = "ds4light-release"
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Apply R8 shrinking and the unified persistent keystore to debug CI builds as well
+            // so even the existing assembleDebug workflow produces a shrunk, consistently-signed APK.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

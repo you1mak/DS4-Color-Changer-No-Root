@@ -35,16 +35,14 @@
     <string name="bt_banner_desc">يتطلب أندرويد 12 فأحدث هذا الإذن لتشغيل جلسة الجهاز المتصل في الخلفية.</string>
 
     <string name="quick_colors">ألوان سريعة</string>
-    <string name="stealth_chip">خافت 1,1,1</string>
+    <string name="stealth_chip">خافت</string>
     <string name="recent_colors">الألوان الأخيرة</string>
 
     <string name="color_wheel_title">عجلة الألوان</string>
     <string name="color_wheel_subtitle">اسحب أو المس لاختيار لون شريط الإضاءة</string>
 
     <string name="brightness_label">السطوع</string>
-    <string name="min_floor_short">أدنى 1,1,1</string>
-    <string name="min_floor_active_note">تم تفعيل الحد الأدنى الآمن: يتم إرسال RGB(1, 1, 1) بدل (0, 0, 0).</string>
-    <string name="min_floor_guarantee_note">الحد الأدنى مفعّل: لن تنخفض قيم RGB عن (1, 1, 1).</string>
+    <string name="brightness_min_short">أدنى</string>
 
     <string name="fine_tune_title">ضبط دقيق HEX و RGB</string>
     <string name="hex_input_label">كود HEX</string>
@@ -54,13 +52,13 @@
     <string name="effect_static">ثابت</string>
     <string name="effect_static_desc">لون ثابت بدون أي استهلاك إضافي في الخلفية</string>
     <string name="effect_breathing">تنفّس</string>
-    <string name="effect_breathing_desc">تدرّج ناعم بين (1, 1, 1) ولونك المختار</string>
+    <string name="effect_breathing_desc">تدرّج ناعم بين الحد الأدنى ولونك المختار</string>
     <string name="effect_rainbow">قوس قزح</string>
     <string name="effect_rainbow_desc">دورة طيف ألوان RGB انسيابية</string>
     <string name="effect_dual_pulse">نبض مزدوج</string>
     <string name="effect_dual_pulse_desc">انتقال سلس بين لونين من اختيارك</string>
     <string name="effect_strobe">وميض</string>
-    <string name="effect_strobe_desc">وميض متناوب مع الحفاظ على الحد الأدنى الآمن</string>
+    <string name="effect_strobe_desc">وميض متناوب واضح للإضاءة</string>
     <string name="effect_battery_sync">مزامنة البطارية</string>
     <string name="effect_battery_sync_desc">يتغيّر اللون تلقائياً حسب الشحن والبطارية</string>
 
@@ -73,7 +71,6 @@
     <string name="dual_pulse_colors_title">ألوان النبض المزدوج</string>
     <string name="color_a_label">اللون الأول</string>
     <string name="color_b_label">اللون الثاني</string>
-    <string name="effects_safety_note">كل إطار حركة يحافظ على الحد الأدنى المتعمّد RGB(1, 1, 1) ولا يرسل (0, 0, 0) أبداً.</string>
 
     <string name="save_current_title">حفظ الإعداد الحالي</string>
     <string name="my_presets_title">إعداداتي المحفوظة</string>
@@ -97,6 +94,31 @@
     <string name="settings_behavior_title">السلوك</string>
     <string name="auto_start_title">تشغيل تلقائي عند التغيير</string>
     <string name="auto_start_desc">بدء الجلسة في الخلفية تلقائياً عند اختيار لون أو تأثير</string>
+    <string name="min_color_mode_title">أدنى لون</string>
+    <string name="min_color_mode_zero">0, 0, 0</string>
+    <string name="min_color_mode_one">1, 1, 1</string>
+
+    <string name="navbar_settings_title">الشريط السفلي العائم</string>
+    <string name="navbar_auto_default_title">تلقائي / افتراضي</string>
+    <string name="navbar_auto_default_desc">استخدام المقاسات والشكل والألوان الافتراضية تلقائياً</string>
+    <string name="navbar_reset">إعادة الافتراضي</string>
+    <string name="navbar_size_section">الحجم</string>
+    <string name="navbar_height">الارتفاع</string>
+    <string name="navbar_width">العرض</string>
+    <string name="navbar_icon_scale">حجم الأيقونات</string>
+    <string name="navbar_position_section">المكان</string>
+    <string name="navbar_bottom_offset">البُعد عن الأسفل</string>
+    <string name="navbar_horizontal_offset">الإزاحة الأفقية</string>
+    <string name="navbar_edges_section">الحواف</string>
+    <string name="navbar_corner_radius">استدارة الحواف</string>
+    <string name="navbar_border_width">سُمك الإطار</string>
+    <string name="navbar_color_section">اللون</string>
+    <string name="navbar_bg_color">الخلفية</string>
+    <string name="navbar_accent_color">اللون المميز</string>
+    <string name="navbar_opacity">الشفافية</string>
+    <string name="navbar_show_labels">إظهار التسميات</string>
+    <string name="navbar_color_default">افتراضي</string>
+    <string name="navbar_color_lightbar">لون اليد</string>
 
     <string name="diagnostics_title">تشخيص يد التحكم</string>
     <string name="diagnostics_output_label">إخراج RGB الحالي</string>
@@ -115,7 +137,7 @@
     <string name="perm_notif_title">الإشعارات (حالة الخدمة)</string>
 
     <string name="about_title">حول التطبيق</string>
-    <string name="about_body">DS Light v2.0 — نسخة Jetpack Compose Material 3. تتحكم في إضاءة أيادي PlayStation عبر واجهة LightsManager العامة في أندرويد فقط.\n\nالمشروع الأصلي من تطوير you1mak.</string>
+    <string name="about_body">DS Light v2.1 — نسخة Jetpack Compose Material 3. تتحكم في إضاءة أيادي PlayStation عبر واجهة LightsManager العامة في أندرويد فقط.\n\nالمشروع الأصلي من تطوير you1mak.</string>
 
     <string name="toast_bt_required">إذن البلوتوث مطلوب لبدء الجلسة.</string>
     <string name="toast_service_started">تم بدء جلسة التحكم بالإضاءة</string>

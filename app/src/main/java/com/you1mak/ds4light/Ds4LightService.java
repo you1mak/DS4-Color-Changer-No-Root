@@ -61,6 +61,9 @@ public class Ds4LightService extends Service implements InputManager.InputDevice
     public static final String PREF_EFFECT_MODE = "effectMode";
     public static final String PREF_SECONDARY_COLOR = "secondaryColor";
     public static final String PREF_EFFECT_SPEED = "effectSpeed";
+    public static final String PREF_ALLOW_PURE_BLACK = "allowPureBlack";
+    public static final String ACTION_SET_MIN_MODE = "com.you1mak.ds4light.SET_MIN_MODE";
+    public static final String EXTRA_ALLOW_PURE_BLACK = "allowPureBlack";
 
     private static final int NOTIFICATION_ID = 1001;
     private static final String CHANNEL_ID = "ds4_light_service";
@@ -171,6 +174,7 @@ public class Ds4LightService extends Service implements InputManager.InputDevice
         running = true;
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        Ds4ColorMath.setAllowPureBlack(prefs.getBoolean(PREF_ALLOW_PURE_BLACK, false));
         baseColor = prefs.getInt(PREF_BASE_COLOR, Color.rgb(0, 120, 255));
         secondaryColor = prefs.getInt(PREF_SECONDARY_COLOR, Color.rgb(255, 0, 170));
         brightness = Math.max(0, Math.min(100, prefs.getInt(PREF_BRIGHTNESS, 100)));
@@ -207,6 +211,21 @@ public class Ds4LightService extends Service implements InputManager.InputDevice
             if (ACTION_STOP.equals(action)) {
                 stopSelf();
                 return START_NOT_STICKY;
+            }
+            if (ACTION_SET_MIN_MODE.equals(action) && intent.hasExtra(EXTRA_ALLOW_PURE_BLACK)) {
+                boolean allow = intent.getBooleanExtra(EXTRA_ALLOW_PURE_BLACK, false);
+                Ds4ColorMath.setAllowPureBlack(allow);
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .putBoolean(PREF_ALLOW_PURE_BLACK, allow)
+                        .apply();
+                if (EFFECT_STATIC.equals(effectMode)) {
+                    color = Ds4ColorMath.effectiveColor(baseColor, brightness);
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(PREF_COLOR, color).apply();
+                    applyCurrentColorToDevice();
+                    updateNotificationThrottled(activeNotificationText(), color, true);
+                    publishSnapshot(activeStatusText());
+                }
+                return START_STICKY;
             }
             if (ACTION_SET_COLOR.equals(action) && intent.hasExtra(EXTRA_COLOR)) {
                 int requested = intent.getIntExtra(EXTRA_COLOR, color);
@@ -316,6 +335,15 @@ public class Ds4LightService extends Service implements InputManager.InputDevice
 
     public static void stop(Context context) {
         context.stopService(new Intent(context, Ds4LightService.class));
+    }
+
+    public static void setAllowPureBlack(Context context, boolean allow) {
+        Ds4ColorMath.setAllowPureBlack(allow);
+        if (!running) return;
+        Intent intent = new Intent(context, Ds4LightService.class)
+                .setAction(ACTION_SET_MIN_MODE)
+                .putExtra(EXTRA_ALLOW_PURE_BLACK, allow);
+        context.startService(intent);
     }
 
     private void scanForDs4() {
@@ -451,7 +479,7 @@ public class Ds4LightService extends Service implements InputManager.InputDevice
                 double phase = (elapsedMs % (long) Math.max(400f, cycleMs)) / (double) Math.max(400f, cycleMs);
                 float wave = (float) (0.5 - 0.5 * Math.cos(phase * Math.PI * 2.0));
                 int peak = Ds4ColorMath.effectiveColor(baseColor, brightness);
-                nextColor = Ds4ColorMath.lerpColor(Ds4ColorMath.MIN_SAFE_COLOR, peak, wave);
+                nextColor = Ds4ColorMath.lerpColor(Ds4ColorMath.getMinColor(), peak, wave);
                 nextDelayMs = 55L;
                 break;
             }
@@ -476,7 +504,7 @@ public class Ds4LightService extends Service implements InputManager.InputDevice
             case EFFECT_STROBE: {
                 long halfPeriod = (long) Math.max(110f, 420f / speed);
                 boolean on = ((elapsedMs / halfPeriod) % 2L) == 0L;
-                nextColor = on ? Ds4ColorMath.effectiveColor(baseColor, brightness) : Ds4ColorMath.MIN_SAFE_COLOR;
+                nextColor = on ? Ds4ColorMath.effectiveColor(baseColor, brightness) : Ds4ColorMath.getMinColor();
                 nextDelayMs = Math.min(halfPeriod, 120L);
                 break;
             }
@@ -629,7 +657,7 @@ public class Ds4LightService extends Service implements InputManager.InputDevice
                 : new Notification.Builder(this);
 
         return builder
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_ds4)
                 .setContentTitle(getString(R.string.notification_title))
                 .setContentText(text)
                 .setColor(Ds4ColorMath.enforceMinRgb(swatchColor))

@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
@@ -61,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.you1mak.ds4light.Ds4ColorMath
 import com.you1mak.ds4light.R
@@ -89,7 +89,8 @@ fun StudioScreen(
     onCopyHex: (String) -> Unit,
     onToggleService: () -> Unit,
     onRefresh: () -> Unit,
-    onSavePreset: () -> Unit
+    onSavePreset: () -> Unit,
+    bottomContentPadding: Dp = 104.dp
 ) {
     val haptics = LocalHapticFeedback.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -121,7 +122,7 @@ fun StudioScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -325,7 +326,7 @@ fun StudioScreen(
             }
         }
 
-        // Brightness Slider Card with explicit (1,1,1) floor guarantee
+        // Brightness Slider Card
         item {
             Surface(
                 shape = RoundedCornerShape(24.dp),
@@ -442,32 +443,6 @@ fun StudioScreen(
                                 }
                             }
                         }
-                    }
-
-                    // Explicit (1,1,1) floor guarantee badge
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Shield,
-                            contentDescription = null,
-                            tint = if (isMinFloor) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Text(
-                            text = if (isMinFloor) {
-                                stringResource(R.string.min_floor_active_note)
-                            } else {
-                                stringResource(R.string.min_floor_guarantee_note)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isMinFloor) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
                     }
                 }
             }
@@ -607,7 +582,7 @@ fun StudioScreen(
                                     .clickable {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         if (isFloor) {
-                                            onApplyQuickColor(AndroidColor.rgb(1, 1, 1), 0)
+                                            onApplyQuickColor(Ds4ColorMath.getMinColor(), 0)
                                         } else {
                                             onApplyQuickColor(colorInt, 100)
                                         }

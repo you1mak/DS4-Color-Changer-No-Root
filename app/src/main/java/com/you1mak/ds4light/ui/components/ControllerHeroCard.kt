@@ -81,7 +81,7 @@ fun ControllerHeroCard(
         animationSpec = tween(durationMillis = 120),
         label = "controllerGlow"
     )
-    // Lift visibility slightly ONLY for the screen glow halo when at (1,1,1) so the user still sees a subtle outline
+    // Lift visibility slightly ONLY for the screen glow halo when at min floor so the user still sees a subtle outline
     val isMinFloor = Ds4ColorMath.isAtMinFloor(safeColorInt)
     val displayGlow = if (isMinFloor) Color(0xFF1F2433) else rawGlowColor
     val hexText = Ds4ColorMath.toHex(safeColorInt)
@@ -182,7 +182,7 @@ fun ControllerHeroCard(
                     color = MaterialTheme.colorScheme.surfaceContainerHighest
                 ) {
                     Text(
-                        text = if (isMinFloor) stringResource(R.string.min_floor_short) else "$brightness%",
+                        text = if (isMinFloor) stringResource(R.string.brightness_min_short) else "$brightness%",
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = if (isMinFloor) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant

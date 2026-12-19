@@ -53,6 +53,41 @@ enum class AppTab {
     SETTINGS
 }
 
+/**
+ * Configuration for the futuristic floating pill bottom navigation bar.
+ * When [useDefault] is true, all values resolve cleanly to balanced defaults.
+ */
+data class NavBarConfig(
+    val useDefault: Boolean = true,
+    val heightDp: Float = DEFAULT_HEIGHT_DP,
+    val widthPercent: Float = DEFAULT_WIDTH_PERCENT,
+    val bottomOffsetDp: Float = DEFAULT_BOTTOM_OFFSET_DP,
+    val horizontalOffsetDp: Float = DEFAULT_HORIZONTAL_OFFSET_DP,
+    val cornerRadiusDp: Float = DEFAULT_CORNER_RADIUS_DP,
+    val borderWidthDp: Float = DEFAULT_BORDER_WIDTH_DP,
+    val bgAlpha: Float = DEFAULT_BG_ALPHA,
+    val bgColorArgb: Int = COLOR_DEFAULT,
+    val accentColorArgb: Int = COLOR_DEFAULT,
+    val iconScale: Float = DEFAULT_ICON_SCALE,
+    val showLabels: Boolean = true
+) {
+    fun effective(): NavBarConfig = if (useDefault) NavBarConfig(useDefault = true) else this
+
+    companion object {
+        const val COLOR_DEFAULT = 0
+        const val COLOR_MATCH_LIGHTBAR = -1
+
+        const val DEFAULT_HEIGHT_DP = 64f
+        const val DEFAULT_WIDTH_PERCENT = 92f
+        const val DEFAULT_BOTTOM_OFFSET_DP = 12f
+        const val DEFAULT_HORIZONTAL_OFFSET_DP = 0f
+        const val DEFAULT_CORNER_RADIUS_DP = 34f
+        const val DEFAULT_BORDER_WIDTH_DP = 1.2f
+        const val DEFAULT_BG_ALPHA = 0.88f
+        const val DEFAULT_ICON_SCALE = 1.0f
+    }
+}
+
 data class ColorPreset(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
@@ -86,7 +121,7 @@ object BuiltInPresets {
         ColorPreset("sunset", "Sunset", AndroidColor.rgb(255, 110, 20), 100, isBuiltIn = true),
         ColorPreset("crimson", "Crimson", AndroidColor.rgb(255, 25, 60), 100, isBuiltIn = true),
         ColorPreset("pure_white", "Pure White", AndroidColor.rgb(255, 255, 255), 75, isBuiltIn = true),
-        ColorPreset("stealth_min", "Stealth 1,1,1", AndroidColor.rgb(1, 1, 1), 0, isBuiltIn = true)
+        ColorPreset("stealth_min", "Stealth", AndroidColor.rgb(1, 1, 1), 0, isBuiltIn = true)
     )
 
     val curatedProfiles: List<ColorPreset> = listOf(
@@ -96,7 +131,7 @@ object BuiltInPresets {
         ColorPreset("p_rgb_flow", "Spectrum Wave", AndroidColor.rgb(255, 0, 128), 90, EffectMode.RAINBOW, speed = 0.9f, isBuiltIn = true),
         ColorPreset("p_esports", "Esports Crimson", AndroidColor.rgb(255, 16, 48), 100, EffectMode.BREATHING, speed = 1.4f, isBuiltIn = true),
         ColorPreset("p_battery", "Smart Battery", AndroidColor.rgb(0, 230, 118), 80, EffectMode.BATTERY_SYNC, speed = 1.0f, isBuiltIn = true),
-        ColorPreset("p_night", "Stealth Night (1,1,1)", AndroidColor.rgb(1, 1, 1), 0, EffectMode.STATIC, isBuiltIn = true),
+        ColorPreset("p_night", "Stealth Night", AndroidColor.rgb(1, 1, 1), 0, EffectMode.STATIC, isBuiltIn = true),
         ColorPreset("p_amber", "Warm Amber", AndroidColor.rgb(255, 155, 20), 65, EffectMode.STATIC, isBuiltIn = true)
     )
 }
@@ -125,6 +160,13 @@ class Ds4Preferences(context: Context) {
         get() = prefs.getFloat(Ds4LightService.PREF_EFFECT_SPEED, 1.0f).coerceIn(0.25f, 3.0f)
         set(value) { prefs.edit().putFloat(Ds4LightService.PREF_EFFECT_SPEED, value.coerceIn(0.25f, 3.0f)).apply() }
 
+    var allowPureBlack: Boolean
+        get() = prefs.getBoolean(Ds4LightService.PREF_ALLOW_PURE_BLACK, false)
+        set(value) {
+            Ds4ColorMath.setAllowPureBlack(value)
+            prefs.edit().putBoolean(Ds4LightService.PREF_ALLOW_PURE_BLACK, value).apply()
+        }
+
     var themeMode: ThemeMode
         get() = ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, ThemeMode.AMOLED_NEON.key))
         set(value) { prefs.edit().putString(KEY_THEME_MODE, value.key).apply() }
@@ -136,6 +178,45 @@ class Ds4Preferences(context: Context) {
     var autoStartOnApply: Boolean
         get() = prefs.getBoolean(KEY_AUTO_START, false)
         set(value) { prefs.edit().putBoolean(KEY_AUTO_START, value).apply() }
+
+    fun loadNavBarConfig(): NavBarConfig {
+        val raw = prefs.getString(KEY_NAV_BAR_CONFIG, null) ?: return NavBarConfig()
+        return runCatching {
+            val obj = JSONObject(raw)
+            NavBarConfig(
+                useDefault = obj.optBoolean("useDefault", true),
+                heightDp = obj.optDouble("heightDp", NavBarConfig.DEFAULT_HEIGHT_DP.toDouble()).toFloat().coerceIn(50f, 88f),
+                widthPercent = obj.optDouble("widthPercent", NavBarConfig.DEFAULT_WIDTH_PERCENT.toDouble()).toFloat().coerceIn(65f, 100f),
+                bottomOffsetDp = obj.optDouble("bottomOffsetDp", NavBarConfig.DEFAULT_BOTTOM_OFFSET_DP.toDouble()).toFloat().coerceIn(0f, 48f),
+                horizontalOffsetDp = obj.optDouble("horizontalOffsetDp", NavBarConfig.DEFAULT_HORIZONTAL_OFFSET_DP.toDouble()).toFloat().coerceIn(-36f, 36f),
+                cornerRadiusDp = obj.optDouble("cornerRadiusDp", NavBarConfig.DEFAULT_CORNER_RADIUS_DP.toDouble()).toFloat().coerceIn(8f, 44f),
+                borderWidthDp = obj.optDouble("borderWidthDp", NavBarConfig.DEFAULT_BORDER_WIDTH_DP.toDouble()).toFloat().coerceIn(0f, 3.5f),
+                bgAlpha = obj.optDouble("bgAlpha", NavBarConfig.DEFAULT_BG_ALPHA.toDouble()).toFloat().coerceIn(0.35f, 1.0f),
+                bgColorArgb = obj.optInt("bgColorArgb", NavBarConfig.COLOR_DEFAULT),
+                accentColorArgb = obj.optInt("accentColorArgb", NavBarConfig.COLOR_DEFAULT),
+                iconScale = obj.optDouble("iconScale", NavBarConfig.DEFAULT_ICON_SCALE.toDouble()).toFloat().coerceIn(0.8f, 1.35f),
+                showLabels = obj.optBoolean("showLabels", true)
+            )
+        }.getOrDefault(NavBarConfig())
+    }
+
+    fun saveNavBarConfig(config: NavBarConfig) {
+        val obj = JSONObject().apply {
+            put("useDefault", config.useDefault)
+            put("heightDp", config.heightDp.toDouble())
+            put("widthPercent", config.widthPercent.toDouble())
+            put("bottomOffsetDp", config.bottomOffsetDp.toDouble())
+            put("horizontalOffsetDp", config.horizontalOffsetDp.toDouble())
+            put("cornerRadiusDp", config.cornerRadiusDp.toDouble())
+            put("borderWidthDp", config.borderWidthDp.toDouble())
+            put("bgAlpha", config.bgAlpha.toDouble())
+            put("bgColorArgb", config.bgColorArgb)
+            put("accentColorArgb", config.accentColorArgb)
+            put("iconScale", config.iconScale.toDouble())
+            put("showLabels", config.showLabels)
+        }
+        prefs.edit().putString(KEY_NAV_BAR_CONFIG, obj.toString()).apply()
+    }
 
     fun saveLastColor(effectiveColor: Int) {
         prefs.edit().putInt(Ds4LightService.PREF_COLOR, Ds4ColorMath.enforceMinRgb(effectiveColor)).apply()
@@ -210,5 +291,6 @@ class Ds4Preferences(context: Context) {
         private const val KEY_AUTO_START = "ui_auto_start_on_apply"
         private const val KEY_RECENT_COLORS = "ui_recent_colors"
         private const val KEY_CUSTOM_PRESETS = "ui_custom_presets"
+        private const val KEY_NAV_BAR_CONFIG = "ui_nav_bar_config"
     }
 }
