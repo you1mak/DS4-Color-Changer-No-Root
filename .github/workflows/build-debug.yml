@@ -1,0 +1,57 @@
+name: Build Debug APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-debug:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android 36 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Prepare debug APK info
+        id: apk_info
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::Expected debug APK not found at $APK"
+            exit 1
+          fi
+          VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          OUT_NAME="DS4-Light-v${VERSION}-debug.apk"
+          OUT_PATH="app/build/outputs/apk/debug/${OUT_NAME}"
+          cp "$APK" "$OUT_PATH"
+          ls -lh "$OUT_PATH"
+          echo "artifact_name=DS4-Light-v${VERSION}-debug" >> "$GITHUB_OUTPUT"
+          echo "apk_path=${OUT_PATH}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk_info.outputs.artifact_name }}
+          path: ${{ steps.apk_info.outputs.apk_path }}

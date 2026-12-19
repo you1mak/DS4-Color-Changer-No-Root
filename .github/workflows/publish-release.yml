@@ -1,15 +1,22 @@
-name: Build APK
+name: Build & Draft Release APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
+    inputs:
+      tag:
+        description: 'Release tag (optional, e.g. v2.2 — defaults to v<versionName>)'
+        required: false
+        type: string
+      release_name:
+        description: 'Draft release title (optional — you can edit it later on GitHub)'
+        required: false
+        type: string
 
 jobs:
-  build:
+  publish-release:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
 
     steps:
       - name: Checkout
@@ -64,22 +71,54 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle --no-daemon assembleRelease
 
-      - name: Verify APK signature and size
+      - name: Verify APK signature and prepare direct APK asset
+        id: apk_info
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_NAME: ${{ inputs.release_name }}
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK" ]; then
             echo "::error::Expected signed release APK not found at $APK"
             exit 1
           fi
-          ls -lh "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
-          cp "$APK" app/build/outputs/apk/release/DS4-Light-v2.1-release.apk
+          VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          TAG="${INPUT_TAG:-v${VERSION}}"
+          TITLE="${INPUT_NAME:-DS4 Light ${TAG}}"
+          OUT_NAME="DS4-Light-${TAG}-release.apk"
+          OUT_PATH="app/build/outputs/apk/release/${OUT_NAME}"
+          cp "$APK" "$OUT_PATH"
+          ls -lh "$OUT_PATH"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$OUT_PATH"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=DS4-Light-${TAG}-release" >> "$GITHUB_OUTPUT"
+          echo "apk_path=${OUT_PATH}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload APK
+      - name: Upload raw APK directly to GitHub Releases (draft for your notes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.apk_info.outputs.tag }}
+          TITLE: ${{ steps.apk_info.outputs.title }}
+          APK_PATH: ${{ steps.apk_info.outputs.apk_path }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — updating APK asset without changing your notes."
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            echo "Creating draft release $TAG with raw APK attached (empty notes for you to edit)."
+            gh release create "$TAG" "$APK_PATH" \
+              --draft \
+              --title "$TITLE" \
+              --notes "" \
+              --target "$GITHUB_SHA"
+          fi
+
+      - name: Upload APK artifact copy
         uses: actions/upload-artifact@v4
         with:
-          name: DS4-Light-v2.1-release
-          path: app/build/outputs/apk/release/DS4-Light-v2.1-release.apk
+          name: ${{ steps.apk_info.outputs.artifact_name }}
+          path: ${{ steps.apk_info.outputs.apk_path }}
 
       - name: Clean up keystore
         if: always()
