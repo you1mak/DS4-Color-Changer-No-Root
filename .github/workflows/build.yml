@@ -33,16 +33,54 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Copy app icon
+      - name: Prepare signing keystore from Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          mkdir -p app/src/main/res/drawable
-          cp assets/icon.png app/src/main/res/drawable/app_icon.png
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing one or more required signing secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD"
+            exit 1
+          fi
+          KS_PATH="$RUNNER_TEMP/release-keystore"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KS_PATH"
+          MAGIC=$(od -An -tx1 -N4 "$KS_PATH" | tr -d ' ')
+          if [ "$MAGIC" = "feedfeed" ]; then
+            STORE_TYPE="JKS"
+          else
+            STORE_TYPE="PKCS12"
+          fi
+          echo "Detected keystore format: $STORE_TYPE"
+          keytool -list -keystore "$KS_PATH" -storetype "$STORE_TYPE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+          echo "RELEASE_KEYSTORE_PATH=$KS_PATH" >> "$GITHUB_ENV"
+          echo "RELEASE_STORE_TYPE=$STORE_TYPE" >> "$GITHUB_ENV"
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build signed R8-shrunk release APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
+
+      - name: Verify APK signature and size
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::Expected signed release APK not found at $APK"
+            exit 1
+          fi
+          ls -lh "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          cp "$APK" app/build/outputs/apk/release/DS4-Light-v2.1-release.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PS4-LED-Controller-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: DS4-Light-v2.1-release
+          path: app/build/outputs/apk/release/DS4-Light-v2.1-release.apk
+
+      - name: Clean up keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release-keystore"

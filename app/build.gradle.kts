@@ -1,8 +1,34 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val releaseKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH")
+val releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+val releaseStoreTypeEnv = System.getenv("RELEASE_STORE_TYPE")
+val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
+    file(releaseKeystorePath).exists() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank()
+
+fun detectKeystoreType(path: String): String {
+    if (!releaseStoreTypeEnv.isNullOrBlank()) return releaseStoreTypeEnv
+    return runCatching {
+        FileInputStream(file(path)).use { input ->
+            val header = ByteArray(4)
+            if (input.read(header) == 4 &&
+                header[0] == 0xFE.toByte() &&
+                header[1] == 0xED.toByte() &&
+                header[2] == 0xFE.toByte() &&
+                header[3] == 0xED.toByte()
+            ) "JKS" else "PKCS12"
+        }
+    }.getOrDefault("PKCS12")
 }
 
 android {
@@ -27,47 +53,24 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            val envKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH")
-            val envStorePassword = System.getenv("RELEASE_STORE_PASSWORD")
-            val envKeyAlias = System.getenv("RELEASE_KEY_ALIAS")
-            val envKeyPassword = System.getenv("RELEASE_KEY_PASSWORD")
-
-            if (!envKeystorePath.isNullOrBlank() && file(envKeystorePath).exists()) {
-                storeFile = file(envKeystorePath)
-                storeType = if (envKeystorePath.endsWith(".p12", ignoreCase = true) ||
-                    envKeystorePath.endsWith(".pfx", ignoreCase = true)
-                ) "PKCS12" else "JKS"
-                storePassword = envStorePassword ?: ""
-                keyAlias = envKeyAlias ?: ""
-                keyPassword = envKeyPassword ?: envStorePassword ?: ""
-            } else {
-                // Consistent project-level CI keystore so every future update shares the same signature.
-                storeFile = file("signing/ds4light-release.p12")
-                storeType = "PKCS12"
-                storePassword = "ds4light-release"
-                keyAlias = "ds4light"
-                keyPassword = "ds4light-release"
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storeType = detectKeystoreType(releaseKeystorePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = if (!releaseKeyPassword.isNullOrBlank()) releaseKeyPassword else releaseStorePassword
             }
         }
     }
 
     buildTypes {
-        debug {
-            // Apply R8 shrinking and the unified persistent keystore to debug CI builds as well
-            // so even the existing assembleDebug workflow produces a shrunk, consistently-signed APK.
-            isMinifyEnabled = true
-            isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
